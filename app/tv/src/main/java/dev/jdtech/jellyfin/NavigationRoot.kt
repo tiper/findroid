@@ -1,8 +1,10 @@
 package dev.jdtech.jellyfin
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -13,6 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import dev.jdtech.jellyfin.api.JellyfinApi
 import dev.jdtech.jellyfin.models.FindroidSeason
 import dev.jdtech.jellyfin.navigation.navigateOrReuse
 import dev.jdtech.jellyfin.navigation.resumedAction
@@ -79,6 +82,11 @@ fun NavigationRoot(
     }
     val navigateOrReuse: (NavKey) -> Unit = backStack::navigateOrReuse
     val goBack: () -> Unit = { backStack.removeLastOrNull() }
+
+    val context = LocalContext.current
+    LaunchedEffect(backStack) {
+        JellyfinApi.getInstance(context).sessionExpired.collect { navigateOrReuse(LoginRoute()) }
+    }
 
     // The activity-scoped permission ViewModel is shared by the interstitial and the setup screen.
     val permissionViewModel: PermissionViewModel = hiltViewModel()
